@@ -10,6 +10,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <p class="eyebrow">About Bearball Seven</p>
     <h1>關於這個網站</h1>
 
+    <div class="protected-image about-hero">
+      <img src="/images/redesign/about_peeking.jpg" alt="肉丸宮裡，從螢幕後面探出頭來" draggable="false" />
+      <div class="image-shield" aria-hidden="true"></div>
+    </div>
+
     <section class="about-block">
       <h2>我是肉丸七</h2>
 
@@ -19,8 +24,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
       <p class="story">
         我叫肉丸七。我住在肉丸宮，它是我的人類電腦裡最漂亮的資料夾，就在螢幕的角落。
-        和我住在一起的，有大兔子 Poka、小兔子 Buni、Bisky，還有人小鬼大的 Boo 和他的跟屁蟲 Pipi。我們合起來叫 Bearball Squad。
-        螢幕亮了，我們就開始過日子。Buni 想出點子，Bisky 把我拉出門，Boo 早就衝到最前面了。有時候我躲到資料夾後面，假裝自己很忙；Poka 一抱，我就什麼都忘了。
+        和我住在一起的，是一群好朋友，我們合起來叫 Bearball Squad。
+        螢幕亮了，我們就開始過日子。有人想出點子，有人把我拉出門，有人早就衝到最前面了。有時候我躲到資料夾後面，假裝自己很忙；朋友一抱，我就什麼都忘了。
         我最喜歡的事，是看我的人類工作到一半突然笑出來。如果你今天有點累，也來肉丸宮坐坐，說不定你也會笑一下。
       </p>
 
@@ -32,8 +37,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
       <p class="story">
         My name is Seven. I live in Bearball Castle, the most beautiful folder on my human's computer, tucked away in the corner of the screen.
-        I share it with Poka, a big rabbit; Buni, a little one; Bisky; and Boo, small but fearless, with Pipi tagging along behind him. Together, we're the Bearball Squad.
-        When the screen lights up, our day begins. Buni comes up with an idea, Bisky drags me out the door, and Boo is already way out in front. Sometimes I hide behind a folder and pretend I'm busy. One hug from Poka, and I forget all about it.
+        I share it with a bunch of good friends. Together, we're the Bearball Squad.
+        When the screen lights up, our day begins. One friend comes up with an idea, another drags me out the door, and someone is already way out in front. Sometimes I hide behind a folder and pretend I'm busy. One hug from a friend, and I forget all about it.
         My favorite thing? Watching my human crack up in the middle of work. If today's been a long one, come sit with us at Bearball Castle. You might find yourself smiling too.
       </p>
     </section>
@@ -117,6 +122,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     color: #13335f;
   }
 
+  .about-hero {
+    margin: 0 0 48px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .about-hero img {
+    object-position: 50% 50%;
+  }
+
   .about-block {
     margin-bottom: 56px;
   }
@@ -176,7 +190,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     margin-top: 72px;
     padding: 36px 32px 8px;
     border-radius: 16px;
-    background: #edf1f7;
+    background: var(--lavender-soft);
   }
 
   .studio .eyebrow {

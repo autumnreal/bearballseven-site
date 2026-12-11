@@ -7,50 +7,122 @@ const posts = (await getCollection("journal", ({ data }) => !data.draft))
     (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
   )
   .slice(0, 3);
+
+// 作品牆：從 BearballCastle/Render 挑出來的圖（已縮成網頁尺寸，放在 public/images/redesign）
+const gallery = [
+  { src: "/images/redesign/g_paris.jpg", area: "paris" },
+  { src: "/images/redesign/g_seven_blue.jpg", area: "blue" },
+  { src: "/images/redesign/g_birthday.jpg", area: "bday" },
+  { src: "/images/redesign/g_moon.jpg", area: "moon" },
+  { src: "/images/redesign/g_rabbit.jpg", area: "rabbit" },
+  { src: "/images/redesign/g_gummy.jpg", area: "gummy" },
+  { src: "/images/redesign/g_squad.jpg", area: "squad" },
+  { src: "/images/redesign/g_sunglass.jpg", area: "sun" },
+];
 ---
 
 <BaseLayout
+  wide
   title="肉丸七 | Bearball Seven"
   description="Bearball Seven is a little bear living in the corner of his human's computer, making every day a little brighter with his friends, the Bearball Squad."
 >
-  <section class="intro">
-    <p class="eyebrow">Bearball Seven</p>
-    <h1>肉丸七</h1>
+  <!-- ① 主視覺 -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Bearball Seven</p>
+      <h1>肉丸七</h1>
+      <p class="hero-lead">住在螢幕角落的小熊，<br />開開心心過生活。</p>
+      <p class="hero-lead-en">
+        A little bear living in the corner of my human's computer — making every day a little brighter.
+      </p>
+      <div class="hero-actions">
+        <a href="/journal" class="pill">讀日記 Journal →</a>
+        <a
+          href="https://www.instagram.com/bearballseven/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill ghost"
+        >
+          @bearballseven
+        </a>
+      </div>
+    </div>
 
-    <p class="lead">住在螢幕角落的小熊，開開心心過生活。</p>
-
-    <p>
-      肉丸宮才剛開始有房間。
-      我的人類的電腦很大，資料夾多到走不完。我每天出門去不同的資料夾逛逛，看到喜歡的就記下來，帶回肉丸宮。
-      到現在，我才帶回來幾樣東西。房間不多，日記也才寫了幾篇。
-      不過沒關係，螢幕每亮一次，這裡就會多一點。
-      有空的話，記得回來看看。
-    </p>
-
-    <p class="en-text">
-      A little bear living in the corner of my human's computer — making every day a little brighter.
-      Bearball Castle is just starting to fill up.
-      My human's computer is huge, with more folders than I could ever finish exploring. Every day I head out and wander into a different folder, and when I find something I love, I write it down and bring it home.
-      So far, I've only brought back a few things. There aren't many rooms yet, and my journal is still short.
-      That's okay. Every time the screen lights up, there's a little more here.
-      Come back and visit when you can.
-    </p>
+    <div class="hero-visual">
+      <div class="protected-image hero-image">
+        <img
+          src="/images/redesign/hero_headphone.jpg"
+          alt="戴著耳機、閉著眼睛聽歌的小熊"
+          draggable="false"
+          fetchpriority="high"
+        />
+        <div class="image-shield" aria-hidden="true"></div>
+      </div>
+      <p class="hero-note">♪ 螢幕亮著，我在聽歌。</p>
+    </div>
   </section>
 
-  <p class="ig-wrap">
-  <a href="https://www.instagram.com/bearballseven/"
-     target="_blank"
-     rel="noopener noreferrer"
-     class="ig-link">
-    Instagram → @bearballseven
-  </a>
-</p>
+  <!-- ② 自我介紹（中英並排） -->
+  <section class="intro wrap">
+    <div class="intro-col">
+      <p class="eyebrow">肉丸宮才剛開始有房間</p>
+      <p>
+        我的人類的電腦很大，資料夾多到走不完。我每天出門去不同的資料夾逛逛，看到喜歡的就記下來，帶回肉丸宮。
+      </p>
+      <p>
+        到現在，我才帶回來幾樣東西。房間不多，日記也才寫了幾篇。
+        不過沒關係，螢幕每亮一次，這裡就會多一點。有空的話，記得回來看看。
+      </p>
+    </div>
+    <div class="intro-col en">
+      <p class="eyebrow">Bearball Castle is just starting to fill up</p>
+      <p>
+        My human's computer is huge, with more folders than I could ever finish exploring. Every day I head out and wander into a different folder, and when I find something I love, I write it down and bring it home.
+      </p>
+      <p>
+        So far, I've only brought back a few things. There aren't many rooms yet, and my journal is still short.
+        That's okay. Every time the screen lights up, there's a little more here. Come back and visit when you can.
+      </p>
+    </div>
+  </section>
 
-  <div class="divider"></div>
-
-  <section class="latest">
+  <!-- ③ 作品牆 -->
+  <section class="gallery-section wrap">
     <div class="section-head">
-      <h2>最新日記</h2>
+      <div>
+        <p class="eyebrow">From BearballCastle</p>
+        <h2>從資料夾帶回來的東西</h2>
+      </div>
+      <p class="section-sub">Things I brought home.</p>
+    </div>
+
+    <div class="gallery">
+      {
+        gallery.map((item) => (
+          <div class="protected-image tile" style={`grid-area: ${item.area}`}>
+            <img src={item.src} alt="肉丸七的作品" draggable="false" loading="lazy" />
+            <div class="image-shield" aria-hidden="true" />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ④ 夕陽合照帶（Render/20250801_Brave/br1_1_001_a11.png） -->
+  <section class="pattern-band" data-protect>
+    <div class="band-card">
+      <p class="band-quote">螢幕每亮一次，<br />這裡就會多一點。</p>
+      <p class="band-quote-en">Every time the screen lights up, there's a little more here.</p>
+    </div>
+  </section>
+
+  <!-- ⑤ 最新日記 -->
+  <section class="latest wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Seven's Journal</p>
+        <h2>最新日記</h2>
+      </div>
       <a href="/journal" class="more-link">看全部日記 →</a>
     </div>
 
@@ -64,6 +136,7 @@ const posts = (await getCollection("journal", ({ data }) => !data.draft))
                   src={post.data.image}
                   alt={post.data.title_zh ?? post.data.title ?? ""}
                   draggable="false"
+                  loading="lazy"
                 />
                 <div class="image-shield" aria-hidden="true" />
               </div>
@@ -96,86 +169,138 @@ const posts = (await getCollection("journal", ({ data }) => !data.draft))
 </BaseLayout>
 
 <style>
-  .intro {
-    max-width: 700px;
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
   }
 
-  .eyebrow {
-    margin: 0 0 10px;
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #8a8a8a;
+  /* ① 主視覺 */
+  .hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 24px 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: center;
   }
 
-  .intro h1 {
-    margin: 0 0 16px;
-    font-size: 3rem;
-    line-height: 1.12;
-    color: #13335f;
-  }
-
-  .lead {
+  .hero h1 {
     margin: 0 0 18px;
-    font-size: 1.18rem;
-    line-height: 1.9;
-    color: #2f2f2f;
+    font-size: clamp(3.2rem, 7vw, 5.6rem);
+    line-height: 1;
+    color: var(--navy);
+    letter-spacing: 0.02em;
   }
 
-  .intro p {
-    max-width: 640px;
-    font-size: 1.05rem;
-    line-height: 1.95;
-    color: #444;
+  .hero-lead {
+    margin: 0 0 14px;
+    font-family: var(--font-serif-tc);
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    line-height: 1.7;
+    color: var(--ink);
   }
 
-  .en-text {
-    margin-top: 18px;
+  .hero-lead-en {
+    margin: 0 0 30px;
+    max-width: 30em;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--muted);
   }
 
-  .ig-wrap {
-    margin-top: 18px;
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
-  .ig-link {
-    display: inline-block;
-    padding: 10px 16px;
+  .hero-visual {
+    position: relative;
+  }
+
+  .hero-image {
+    aspect-ratio: 16 / 11;
+    margin: 0;
+    border-radius: 40px;
+    box-shadow: 0 40px 80px -40px rgba(70, 50, 100, 0.55);
+  }
+
+  .hero-image img {
+    object-position: 50% 40%;
+  }
+
+  .hero-note {
+    position: absolute;
+    left: -18px;
+    bottom: 28px;
+    margin: 0;
+    padding: 10px 18px;
     border-radius: 999px;
-    background: #13335f;
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
+    background: #fff;
+    box-shadow: var(--shadow);
     font-size: 0.92rem;
+    color: var(--navy);
+    font-weight: 500;
   }
 
-  .ig-link:hover {
-    opacity: 0.92;
-    text-decoration: none;
+  /* ② 自我介紹 */
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 96px;
   }
 
-  .divider {
-    height: 1px;
-    background: #e6e6e6;
-    margin: 46px 0 34px;
+  .intro-col {
+    padding: 36px 38px 20px;
+    background: rgba(255, 253, 249, 0.94);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
   }
 
+  .intro-col p:not(.eyebrow) {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    line-height: 2;
+    color: #4a4450;
+  }
+
+  .intro-col.en {
+    background: var(--lavender-soft);
+  }
+
+  .intro-col.en p:not(.eyebrow) {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  /* 共用段落標題 */
   .section-head {
     display: flex;
     justify-content: space-between;
     align-items: end;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
   }
 
   .section-head h2 {
     margin: 0;
-    font-size: 2rem;
-    color: #13335f;
+    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+    color: var(--navy);
+  }
+
+  .section-sub {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--muted);
   }
 
   .more-link {
     font-size: 0.95rem;
-    color: #13335f;
+    color: var(--navy);
     text-decoration: none;
   }
 
@@ -183,26 +308,101 @@ const posts = (await getCollection("journal", ({ data }) => !data.draft))
     text-decoration: underline;
   }
 
+  /* ③ 作品牆 */
+  .gallery-section {
+    margin-bottom: 96px;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 230px;
+    /* 每張圖的位置：一個名字代表一格，同名字連在一起就是合併的大格 */
+    grid-template-areas:
+      "paris paris blue   bday"
+      "paris paris blue   moon"
+      "rabbit gummy squad moon"
+      "rabbit sun   squad moon";
+    gap: 16px;
+  }
+
+  .tile {
+    aspect-ratio: auto;
+    height: 100%;
+    margin: 0;
+    border-radius: 20px;
+  }
+
+  .tile img {
+    transition: transform 0.6s ease;
+  }
+
+  .tile:hover img {
+    transform: scale(1.04);
+  }
+
+
+  /* ④ 圖樣帶 */
+  .pattern-band {
+    position: relative;
+    min-height: clamp(520px, 72vh, 760px);
+    padding: 80px 24px;
+    margin-bottom: 96px;
+    background: url("/images/redesign/band_squad_sunset.jpg") center 62% / cover no-repeat, #c9bfb6;
+    text-align: center;
+  }
+
+  .band-card {
+    display: inline-block;
+    max-width: 560px;
+    padding: 34px 44px;
+    border-radius: 32px;
+    background: rgba(255, 253, 249, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 30px 70px -30px rgba(43, 39, 48, 0.5);
+  }
+
+  .band-quote {
+    margin: 0 0 12px;
+    font-family: var(--font-serif-tc);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.6;
+    color: var(--navy);
+  }
+
+  .band-quote-en {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--muted);
+  }
+
+  /* ⑤ 最新日記 */
+  .latest {
+    margin-bottom: 110px;
+  }
+
   .post-list {
     display: grid;
-    gap: 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
 
   .meta {
-    margin-bottom: 10px;
-    font-size: 0.82rem;
-    letter-spacing: 0.03em;
-    color: #999;
+    margin: 4px 0 8px;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    color: #a39aa8;
   }
 
   h3 {
     margin: 0 0 6px;
-    font-size: 1.5rem;
-    line-height: 1.3;
+    font-size: 1.3rem;
+    line-height: 1.4;
   }
 
   h3 a {
-    color: #13335f;
+    color: var(--navy);
     text-decoration: none;
   }
 
@@ -212,25 +412,100 @@ const posts = (await getCollection("journal", ({ data }) => !data.draft))
 
   .title-en {
     margin: 0 0 10px;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     line-height: 1.6;
-    color: #7a7a7a;
-  }
-
-  .summary {
-    color: #666;
+    color: #8a8290;
   }
 
   .summary-zh {
     margin: 0;
-    color: #666;
-    line-height: 1.9;
+    color: #5d5662;
+    line-height: 1.85;
   }
 
   .summary-en {
     margin: 6px 0 0;
-    color: #8a8a8a;
-    line-height: 1.8;
-    font-size: 0.95em;
+    color: #8a8290;
+    line-height: 1.75;
+    font-size: 0.92em;
+  }
+
+  /* 手機與平板 */
+  @media (max-width: 960px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-top: 24px;
+    }
+
+    .hero-visual {
+      order: -1;
+    }
+
+    .hero-note {
+      left: 14px;
+      bottom: 14px;
+    }
+
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 180px;
+      grid-template-areas:
+        "paris paris"
+        "paris paris"
+        "blue  bday"
+        "blue  moon"
+        "gummy moon"
+        "rabbit squad"
+        "rabbit squad"
+        "sun   sun";
+    }
+
+    /* 手機版墨鏡那張變成橫的長條，畫面往上移，露出整副墨鏡 */
+    .tile[style*="sun"] img {
+      object-position: 50% 22%;
+    }
+
+    .post-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .wrap {
+      padding: 0 16px;
+    }
+
+    .hero {
+      padding: 16px 16px 56px;
+    }
+
+    .hero-image {
+      border-radius: 28px;
+      aspect-ratio: 4 / 3.4;
+    }
+
+    .intro-col {
+      padding: 28px 22px 10px;
+    }
+
+    .gallery {
+      grid-auto-rows: 150px;
+      gap: 10px;
+    }
+
+    .pattern-band {
+      min-height: 480px;
+      padding: 40px 16px;
+      background-position: center 70%;
+    }
+
+    .band-card {
+      padding: 30px 24px;
+    }
   }
 </style>

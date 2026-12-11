@@ -1,8 +1,12 @@
 ---
-const { title = "Bearball Seven", description = "" } = Astro.props;
+// wide = true：主內容不包在置中的白卡片裡，讓首頁可以做滿版區塊
+const { title = "Bearball Seven", description = "", wide = false } = Astro.props;
 // 正本網址：告訴 Google 這一頁的正本是 bearballseven.com（不是 www 或 pages.dev）
 const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : Astro.url.pathname + "/";
 const canonicalURL = new URL(path, Astro.site);
+const current = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? current === "/" : current.startsWith(href);
 ---
 
 <html lang="zh-Hant">
@@ -20,160 +24,382 @@ const canonicalURL = new URL(path, Astro.site);
     />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;800&family=Nunito:wght@700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <slot name="head" />
-    <style>
+
+    <style is:global>
+      /* ===== 色彩與字體（從耳機肉丸七的 render 取色） ===== */
+      :root {
+        --navy: #13335f;
+        --navy-soft: #2c4a78;
+        --lavender: #cdbfdc;
+        --lavender-soft: #ece5f3;
+        --cream: #fbf7f1;
+        --paper: #fffdf9;
+        --cocoa: #9a6646;
+        --peach: #f2c9a8;
+        --ink: #2b2730;
+        --muted: #6f6874;
+        --line: #e7dfd6;
+        --radius: 22px;
+        --shadow: 0 18px 50px -28px rgba(43, 39, 48, 0.35);
+        --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        /* 字體分工：
+           標題、站名、小標題 → 英文用 Nunito 粗體，中文自動改用 Chiron GoRound TC（圓體）
+           內文、按鈕、日記 → Noto Sans TC（中英文同一套，最好讀） */
+        --font-title: "Nunito", "Chiron GoRound TC", "Noto Sans TC", sans-serif;
+        --font-display: var(--font-title);
+        --font-serif-tc: var(--font-title);
+        --font-rounded: var(--font-title);
+        --font-latin: var(--font-title);
+      }
+
+      * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+
       body {
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC",
-          sans-serif;
+        font-family: var(--font-sans);
         margin: 0;
-        background: #f5f5f5;
-        color: #222;
+        background: var(--cream);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
       }
-      nav {
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border-bottom: 1px solid #e8e8e8;
+
+      /* 背景：肉丸七頭像圖樣，淡淡地鋪在奶油色底下 */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(rgba(251, 247, 241, 0.92), rgba(251, 247, 241, 0.92)),
+          url("/images/redesign/pattern_heads.jpg") center / 420px auto repeat;
+        pointer-events: none;
       }
-      .nav-inner {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 18px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .brand {
-        color: #13335f;
-        text-decoration: none;
-        font-size: 1rem;
-        font-weight: 700;
-      }
-      .nav-links {
-        display: flex;
-        gap: 22px;
-      }
-      .nav-links a {
-        color: #444;
-        text-decoration: none;
-        font-size: 0.95rem;
-      }
-      .nav-links a:hover {
-        color: #13335f;
-      }
-      main {
-        max-width: 760px;
-        margin: 60px auto;
-        padding: 40px;
-        background: #f8f8f8;
-        border-radius: 16px;
-        overflow: hidden;   /* 防止 margin collapse */
-      }
-      a {
-        color: #13335f;
-        font-weight: 600;
-      }
-      :global(.protected-image) {
+
+      a { color: var(--navy); font-weight: 600; }
+
+      h1, h2, h3 { font-family: var(--font-title); font-weight: 800; }
+
+      /* ===== 圖片保護（延續舊網站規則：不能右鍵 / 拖曳存圖） ===== */
+      .protected-image {
         position: relative;
         width: 100%;
         aspect-ratio: 16 / 10;
         overflow: hidden;
-        border-radius: 16px;
+        border-radius: var(--radius);
         margin-bottom: 18px;
+        background: var(--lavender-soft);
+        -webkit-touch-callout: none;
+        user-select: none;
+        -webkit-user-select: none;
       }
-      :global(.protected-image img) {
+      .protected-image img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        display: block;
         pointer-events: none;
         -webkit-user-drag: none;
       }
-      :global(.protected-image .image-shield) {
+      .protected-image .image-shield {
         position: absolute;
         inset: 0;
       }
+      /* 用 CSS 背景顯示的圖，同樣擋住長按與選取 */
+      [data-protect] {
+        -webkit-touch-callout: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* ===== 共用元件 ===== */
+      .eyebrow {
+        margin: 0 0 10px;
+        font-family: var(--font-latin);
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--cocoa);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 999px;
+        background: var(--navy);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .pill:hover { background: var(--navy-soft); transform: translateY(-1px); }
+      .pill.ghost {
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--navy);
+        box-shadow: inset 0 0 0 1.5px var(--navy);
+      }
+      .pill.ghost:hover { background: #fff; }
+
+      /* 舊頁面的 Instagram 按鈕也換成新樣式 */
+      .ig-link {
+        display: inline-flex !important;
+        padding: 12px 20px !important;
+        border-radius: 999px !important;
+        background: var(--navy) !important;
+        color: #fff !important;
+        font-weight: 600;
+      }
+
+      /* 日記卡片（首頁與日記頁共用的外觀） */
+      .card {
+        background: var(--paper);
+        border-radius: var(--radius);
+        padding: 14px 14px 22px;
+        box-shadow: var(--shadow);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 24px 60px -28px rgba(43, 39, 48, 0.45);
+      }
+      .card .protected-image {
+        border-radius: 16px;
+        aspect-ratio: 4 / 3;
+      }
+      .card .meta,
+      .card h3,
+      .card .title-en,
+      .card .summary { padding: 0 8px; }
+
+      /* ===== 導覽列 ===== */
+      .site-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(251, 247, 241, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(231, 223, 214, 0.8);
+      }
+      .nav-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--navy);
+        text-decoration: none;
+      }
+      .brand-dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: url("/images/redesign/avatar_seven.jpg") center / cover no-repeat, var(--lavender);
+        box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--lavender);
+        flex-shrink: 0;
+      }
+      .brand-name {
+        font-family: var(--font-latin);
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      .brand-name small {
+        font-family: var(--font-sans);
+        font-weight: 500;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-left: 6px;
+      }
+      .nav-links { display: flex; gap: 6px; }
+      .nav-links a {
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 8px 14px;
+        border-radius: 999px;
+        transition: background 0.2s ease;
+      }
+      .nav-links a:hover { background: var(--lavender-soft); }
+      .nav-links a.active { background: var(--navy); color: #fff; }
+
+      /* ===== 主內容 ===== */
+      main.boxed {
+        max-width: 820px;
+        margin: 56px auto;
+        padding: 52px 56px;
+        background: rgba(255, 253, 249, 0.94);
+        border-radius: 32px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      main.wide { margin: 0; padding: 0; }
+
+      /* ===== 頁尾 ===== */
+      /* 頁尾背景：游泳池（Render/20250709_Swimming/49_12.png）
+         上方漸層接奶油色頁面，中間露出藍色池水，下方稍微加深 */
       .site-footer {
-        margin-top: 80px;
-        padding: 40px 20px 50px;
-        border-top: 1px solid #e6e6e6;
-        background: #fafafa;
+        margin-top: 0;
+        /* 手機：圖片寬度鋪滿、放在上方，下面接池水的顏色 */
+        padding: calc(46vw) 16px 40px;
+        background:
+          linear-gradient(180deg, rgba(251, 247, 241, 0.75) 0%, rgba(251, 247, 241, 0.2) 45%, rgba(19, 51, 95, 0.25) 100%),
+          /* 手機：照片底部慢慢淡進池水的藍色，看不出接縫 */
+          linear-gradient(180deg, rgba(95, 148, 191, 0) calc(70vw - 90px), #5f94bf 70vw),
+          url("/images/redesign/footer_swim.jpg") center top / 100% auto no-repeat;
+        background-color: #5f94bf;
+        -webkit-touch-callout: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      @media (min-width: 900px) {
+        .site-footer {
+          padding: 300px 24px 56px;
+          background:
+            linear-gradient(180deg, rgba(251, 247, 241, 0.75) 0%, rgba(251, 247, 241, 0.2) 45%, rgba(19, 51, 95, 0.25) 100%),
+            url("/images/redesign/footer_swim.jpg") 50% 30% / cover no-repeat;
+          background-color: #5f94bf;
+        }
       }
       .footer-inner {
-        max-width: 760px;
+        max-width: 460px;
         margin: 0 auto;
+        padding: 36px 32px 28px;
         text-align: center;
+        background: rgba(255, 253, 249, 0.86);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 28px;
+        box-shadow: 0 24px 60px -30px rgba(43, 39, 48, 0.6);
+      }
+      @media (min-width: 900px) {
+        .footer-inner {
+          max-width: 860px;
+          display: grid;
+          grid-template-columns: auto 1fr auto;
+          grid-template-areas:
+            "face brand links"
+            "face desc  links"
+            "copy copy  copy";
+          align-items: center;
+          column-gap: 24px;
+          text-align: left;
+          padding: 24px 32px 18px;
+        }
+        .footer-inner .footer-face { grid-area: face; margin: 0; width: 76px; height: 76px; }
+        .footer-inner .footer-brand { grid-area: brand; align-self: end; }
+        .footer-inner .footer-desc { grid-area: desc; align-self: start; margin: 0; }
+        .footer-inner .footer-links { grid-area: links; margin: 0; }
+        .footer-inner .footer-copy {
+          grid-area: copy;
+          margin-top: 16px;
+          padding-top: 12px;
+          border-top: 1px solid rgba(43, 39, 48, 0.08);
+          text-align: center;
+        }
+      }
+      .footer-face {
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: url("/images/redesign/avatar_seven.jpg") center / cover no-repeat, var(--lavender);
+        box-shadow: 0 0 0 4px #fff;
       }
       .footer-brand {
-        margin-bottom: 6px;
+        margin: 0 0 6px;
+        font-family: var(--font-latin);
         font-weight: 700;
-        color: #13335f;
+        font-size: 1.2rem;
+        color: var(--navy);
       }
       .footer-desc {
         font-size: 0.95rem;
-        color: #777;
-        margin-bottom: 18px;
+        line-height: 1.8;
+        color: var(--muted);
+        margin: 0 0 20px;
       }
       .footer-links {
         display: flex;
         justify-content: center;
-        gap: 18px;
-        margin-bottom: 18px;
+        gap: 10px;
+        margin-bottom: 20px;
       }
       .footer-links a {
         font-size: 0.9rem;
-        color: #444;
+        color: var(--navy);
         text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #e3edf6;
       }
-      .footer-links a:hover {
-        color: #13335f;
-      }
-      .footer-copy {
-        font-size: 0.8rem;
-        color: #aaa;
-      }
+      .footer-copy { font-family: var(--font-sans); font-size: 0.8rem; color: #a59cad; margin: 0; }
+
       @media (max-width: 768px) {
-        .nav-inner {
-          padding: 16px 18px;
-        }
-        .nav-links {
-          gap: 16px;
-        }
-        main {
-          margin: 28px 16px;
-          padding: 28px 22px;
+        .nav-inner { padding: 12px 16px; }
+        .brand-name small { display: none; }
+        .brand-name { font-size: 0.95rem; }
+        .nav-links a { padding: 7px 10px; font-size: 0.9rem; }
+        main.boxed {
+          margin: 20px 12px;
+          padding: 30px 22px;
+          border-radius: 24px;
         }
       }
     </style>
   </head>
   <body>
-    <nav>
+    <nav class="site-nav">
       <div class="nav-inner">
-        <a href="/" class="brand">Bearball Seven</a>
+        <a href="/" class="brand" aria-label="Bearball Seven 首頁">
+          <span class="brand-dot" data-protect aria-hidden="true"></span>
+          <span class="brand-name">Bearball Seven<small>肉丸七</small></span>
+        </a>
         <div class="nav-links">
-          <a href="/">Home</a>
-          <a href="/journal">Journal</a>
-          <a href="/about">About</a>
+          <a href="/" class={isActive("/") ? "active" : ""}>Home</a>
+          <a href="/journal" class={isActive("/journal") ? "active" : ""}>Journal</a>
+          <a href="/about" class={isActive("/about") ? "active" : ""}>About</a>
         </div>
       </div>
     </nav>
 
-    <main>
+    <main class={wide ? "wide" : "boxed"}>
       <slot />
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" data-protect>
       <div class="footer-inner">
+        <div class="footer-face" data-protect aria-hidden="true"></div>
         <p class="footer-brand">Bearball Seven</p>
         <p class="footer-desc">有些故事，不急著說完。<br />Some stories take their time.</p>
         <div class="footer-links">
-          
-          <a  href="https://www.instagram.com/bearballseven/"
+          <a href="https://www.instagram.com/bearballseven/"
             target="_blank"
             rel="noopener noreferrer"
           >
             Instagram
           </a>
+          <a href="/journal">Journal</a>
           <a href="/about">About</a>
         </div>
         <p class="footer-copy">© {new Date().getFullYear()} Bearball Seven</p>
@@ -181,24 +407,23 @@ const canonicalURL = new URL(path, Astro.site);
     </footer>
 
     <script>
+      // 圖片保護：圖片本身、受保護的圖框、CSS 背景圖都不能右鍵或拖曳
+      const isProtected = (target: HTMLElement | null) =>
+        !!target &&
+        !target.closest("a") &&
+        (target.tagName === "IMG" ||
+          !!target.closest(".protected-image") ||
+          !!target.closest("[data-protect]"));
+
       document.addEventListener("contextmenu", function (e) {
-        const target = e.target as HTMLElement;
-        if (target?.tagName === "IMG" && !target?.closest("a")) {
-          e.preventDefault();
-        }
+        if (isProtected(e.target as HTMLElement)) e.preventDefault();
       });
 
       document.addEventListener("dragstart", function (e) {
-        const target = e.target as HTMLElement;
-        if (target?.tagName === "IMG" && !target?.closest("a")) {
-          e.preventDefault();
-        }
+        if (isProtected(e.target as HTMLElement)) e.preventDefault();
       });
     </script>
 
-    <script
-      defer
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "d4559d78253945408ddf88693a3bccab"}'></script>
+    <!-- 砂盒副本：已拿掉 Cloudflare 流量統計，避免本機預覽被算進正式網站的數據 -->
   </body>
 </html>
